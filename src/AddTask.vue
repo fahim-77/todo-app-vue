@@ -1,20 +1,29 @@
 <script lang="ts" setup>
 import { Icon } from '@iconify/vue'
-import { inject, ref } from 'vue'
+import { inject, reactive, ref } from 'vue'
 import type { TaskDetailType } from './type'
 const isOpen = ref(false)
+const taskDetail = reactive<TaskDetailType>({
+  title: '',
+  description: '',
+  status: 0,
+})
 const emit = defineEmits(['addTaskToList'])
-const taskDetail = inject<TaskDetailType>('taskDetail')!
 
-function clickHandler() {
-  emit('addTaskToList')
+function submitHandler() {
+  emit('addTaskToList', taskDetail)
   isOpen.value = false
+  ;((taskDetail.title = ''), (taskDetail.description = ''), (taskDetail.status = 0))
 }
 </script>
 
 <template>
   <div class="w-full mt-auto">
-    <div v-if="isOpen" class="w-full bg-orange-200 p-2 flex flex-col gap-2">
+    <form
+      @submit.prevent="submitHandler"
+      v-if="isOpen"
+      class="w-full bg-orange-200 p-2 flex flex-col gap-2"
+    >
       <input
         type="text"
         v-model="taskDetail.title"
@@ -26,10 +35,8 @@ function clickHandler() {
         v-model="taskDetail.description"
         class="w-full outline-none border border-gray-100 rounded-lg px-4 py-1"
       ></textarea>
-      <button @click="clickHandler" class="w-full rounded-lg bg-orange-500 py-2 px-4">
-        افزودن
-      </button>
-    </div>
+      <button type="submit" class="w-full rounded-lg bg-orange-500 py-2 px-4">افزودن</button>
+    </form>
     <button
       v-else
       @click="isOpen = true"
